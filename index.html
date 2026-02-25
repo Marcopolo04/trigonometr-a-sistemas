@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador Exani II - Trigonometría y Sistemas de Ecuaciones</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 28px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 15px;
+        }
+
+        .student-info {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .student-info input {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        .timer {
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #e74c3c;
+            margin-bottom: 20px;
+        }
+
+        .attempts-info {
+            text-align: center;
+            font-size: 18px;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: linear-gradient(135deg, #f39c12 0%, #f1c40f 100%);
+            color: white;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .question {
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 5px solid #667eea;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .question-number {
+            background-color: #667eea;
+            color: white;
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .attempts-badge {
+            background-color: #e74c3c;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .question-text {
+            font-size: 16px;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .option:hover:not(.disabled) {
+            background-color: #e8f0fe;
+            border-color: #667eea;
+        }
+
+        .option input[type="radio"] {
+            margin-right: 10px;
+        }
+
+        .option.selected {
+            background-color: #e8f0fe;
+            border-color: #667eea;
+        }
+
+        .option.correct-answer {
+            background-color: #d4edda;
+            border-color: #28a745;
+        }
+
+        .option.incorrect-answer {
+            background-color: #f8d7da;
+            border-color: #dc3545;
+        }
+
+        .option.disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            background-color: #e9ecef;
+        }
+
+        .feedback-message {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .feedback-correct {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .feedback-incorrect {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .feedback-info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background-color: #f0f0f0;
+            border-radius: 5px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background-color: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background-color: #7f8c8d;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+            color: white;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 40px;
+            border-radius: 15px;
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .result-item {
+            margin: 15px 0;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+        }
+
+        .result-label {
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+            color: white;
+            margin-top: 20px;
+        }
+
+        .error-message {
+            color: #e74c3c;
+            text-align: center;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .attempts-summary {
+            display: inline-block;
+            margin-left: 10px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            .student-info {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📝 Simulador Exani II</h1>
+        <h2 style="text-align: center; color: #666; margin-bottom: 20px;">Trigonometría y Sistemas de Ecuaciones</h2>
+        
+        <div class="student-info">
+            <input type="text" id="studentName" placeholder="Nombre completo del estudiante">
+            <input type="text" id="studentGroup" placeholder="Grupo">
+        </div>
+
+        <div class="timer" id="timer">01:00:00</div>
+        <div class="attempts-info" id="attemptsInfo">Intentos restantes para esta pregunta: 3</div>
+
+        <div class="progress-bar">
+            <div class="progress" id="progress" style="width: 0%"></div>
+        </div>
+
+        <div id="questionsContainer"></div>
+
+        <div class="buttons">
+            <button class="btn-secondary" onclick="prevQuestion()" id="prevBtn" disabled>◀ Anterior</button>
+            <button class="btn-primary" onclick="nextQuestion()" id="nextBtn">Siguiente ▶</button>
+        </div>
+
+        <button class="btn-success" onclick="showResults()" style="width: 100%; margin-top: 20px;" id="finishBtn">Finalizar Simulacro</button>
+    </div>
+
+    <div class="modal" id="resultsModal">
+        <div class="modal-content">
+            <h2 style="color: #333; margin-bottom: 20px;">Resultados del Simulacro</h2>
+            <div id="resultsContent"></div>
+            <button class="btn-primary download-btn" onclick="downloadResults()">📥 Descargar Resultados</button>
+            <button class="btn-secondary" onclick="closeModal()" style="margin-top: 10px;">Cerrar</button>
+        </div>
+    </div>
+
+    <script>
+        // Banco de preguntas
+        const questions = [
+            // Trigonometría (15 preguntas)
+            {
+                text: "¿Cuál es el valor de sen(30°)?",
+                options: ["1/2", "√3/2", "√2/2"],
+                correct: 0,
+                topic: "Trigonometría"
+            },
+            {
+                text: "Si en un triángulo rectángulo, el cateto opuesto a un ángulo agudo mide 3 y la hipotenusa mide 5, ¿cuál es el valor del coseno de ese ángulo?",
+                options: ["4/5", "3/5", "5/3"],
+                correct: 0,
+                topic: "Trigonometría"
+            },
+            {
+                text: "¿Cuál es el valor de tan(45°)?",
+                options: ["0", "1", "√3"],
+                correct: 1,
+                topic: "Trigonometría"
+            },
+            {
+                text: "En un triángulo rectángulo, si sen(θ) = 3/5, ¿cuál es el valor de cos(θ)?",
+                options: ["4/5", "3/4", "5/4"],
+                correct: 0,
+                topic: "Trigonometría"
+            },
+            {
+                text: "¿Cuál es el valor de cos(60°)?",
+                options: ["1/2", "√3/2", "√2/2"],
+                correct: 0,
+                topic: "Trigonometría"
+            },
+            {
+                text: "Si tan(θ) = 1, ¿cuál es el valor de θ en grados?",
+                options: ["30°", "45°", "60°"],
+                correct: 1,
+                topic: "Trigonometría"
+            },
+            {
+                text: "¿Cuál es el valor de sen(90°)?",
+                options: ["0", "1", "No está definido"],
+                correct: 1,
+                topic: "Trigonometría"
+            },
+            {
+                text: "En un triángulo rectángulo, si el cateto adyacente mide 4 y la hipotenusa mide 5, ¿cuál es el valor de sen(θ)?",
+                options: ["3/5", "4/5", "5/4"],
+                correct: 0,
+                topic: "Trigonometría"
+            },
+            {
+                text: "¿Cuál es el valor de cos(0°)?",
+                options: ["0", "1", "-1"],
+                correct: 1,
+                topic: "Trigonometría"
+            },
+            {
+                text: "Si sen(θ) = 1/2, ¿cuál es un posible valor de θ?",
+                options: ["30°", "45°", "60°"],
+                correct: 0,
+                topic: "Trigonometría"
+            },
+            {
+                text: "¿Cuál es el valor de tan(60°)?",
+                options: ["1", "√3", "1/√3"],
+                correct: 1,
+                topic: "Trigonometría"
+            },
+            {
+                text: "En un triángulo rectángulo, si los catetos miden 3 y 4, ¿cuánto mide la hipotenusa?",
+                options: ["5", "6", "7"],
+                correct: 0,
+                topic: "Trigonometría"
+            },
+            {
+                text: "¿Cuál es el valor de sen(60°)?",
+                options: ["1/2", "√3/2", "√2/2"],
+                correct: 1,
+                topic: "Trigonometría"
+            },
+            {
+                text: "Si cos(θ) = 1/2, ¿cuál es un posible valor de θ?",
+                options: ["30°", "45°", "60°"],
+                correct: 2,
+                topic: "Trigonometría"
+            },
+            {
+                text: "¿Cuál es la identidad trigonométrica fundamental?",
+                options: ["sen²θ + cos²θ = 1", "sen²θ - cos²θ = 1", "tan²θ + 1 = sec²θ"],
+                correct: 0,
+                topic: "Trigonometría"
+            },
+            // Sistemas de ecuaciones 2x2 (8 preguntas)
+            {
+                text: "Resuelve el sistema: x + y = 5, x - y = 1",
+                options: ["x=3, y=2", "x=2, y=3", "x=4, y=1"],
+                correct: 0,
+                topic: "Sistemas 2x2"
+            },
+            {
+                text: "Resuelve el sistema: 2x + y = 7, x - y = 2",
+                options: ["x=3, y=1", "x=2, y=3", "x=4, y=-1"],
+                correct: 0,
+                topic: "Sistemas 2x2"
+            },
+            {
+                text: "Resuelve el sistema: 3x + 2y = 12, x - y = 1",
+                options: ["x=2.8, y=1.8", "x=3, y=2", "x=4, y=0"],
+                correct: 0,
+                topic: "Sistemas 2x2"
+            },
+            {
+                text: "Resuelve el sistema: x + 2y = 8, 2x - y = 1",
+                options: ["x=2, y=3", "x=3, y=2.5", "x=4, y=2"],
+                correct: 0,
+                topic: "Sistemas 2x2"
+            },
+            {
+                text: "Resuelve el sistema: 2x + 3y = 13, x - 2y = -4",
+                options: ["x=2, y=3", "x=3, y=2", "x=1, y=4"],
+                correct: 0,
+                topic: "Sistemas 2x2"
+            },
+            {
+                text: "Resuelve el sistema: 4x - y = 5, 2x + y = 7",
+                options: ["x=2, y=3", "x=3, y=7", "x=1, y=-1"],
+                correct: 0,
+                topic: "Sistemas 2x2"
+            },
+            {
+                text: "Resuelve el sistema: 5x + 2y = 16, 3x - 4y = 20",
+                options: ["x=4, y=-2", "x=2, y=3", "x=3, y=0.5"],
+                correct: 0,
+                topic: "Sistemas 2x2"
+            },
+            {
+                text: "Resuelve el sistema: 3x + 5y = 19, 2x - 3y = 0",
+                options: ["x=3, y=2", "x=2, y=3", "x=4, y=1.4"],
+                correct: 0,
+                topic: "Sistemas 2x2"
+            },
+            // Sistemas de ecuaciones 3x3 (7 preguntas)
+            {
+                text: "Resuelve: x + y + z = 6, x - y + z = 2, x + y - z = 0",
+                options: ["x=2, y=2, z=2", "x=3, y=2, z=1", "x=1, y=3, z=2"],
+                correct: 0,
+                topic: "Sistemas 3x3"
+            },
+            {
+                text: "Resuelve: 2x + y + z = 7, x + 2y + z = 8, x + y + 2z = 9",
+                options: ["x=1, y=2, z=3", "x=2, y=2, z=2", "x=3, y=1, z=2"],
+                correct: 0,
+                topic: "Sistemas 3x3"
+            },
+            {
+                text: "Resuelve: x + y = 5, y + z = 7, x + z = 6",
+                options: ["x=2, y=3, z=4", "x=3, y=2, z=5", "x=4, y=1, z=6"],
+                correct: 0,
+                topic: "Sistemas 3x3"
+            },
+            {
+                text: "Resuelve: x + 2y - z = 3, 2x - y + z = 5, -x + y + 2z = 4",
+                options: ["x=2, y=1, z=1", "x=1, y=2, z=3", "x=3, y=2, z=4"],
+                correct: 0,
+                topic: "Sistemas 3x3"
+            },
+            {
+                text: "Resuelve: 3x + 2y + z = 10, x + 3y + 2z = 14, 2x + y + 3z = 13",
+                options: ["x=1, y=2, z=3", "x=2, y=1, z=3", "x=3, y=2, z=1"],
+                correct: 0,
+                topic: "Sistemas 3x3"
+            },
+            {
+                text: "Resuelve: x + y + z = 10, 2x - y + z = 5, x + 2y - z = 2",
+                options: ["x=2, y=3, z=5", "x=3, y=2, z=5", "x=5, y=2, z=3"],
+                correct: 1,
+                topic: "Sistemas 3x3"
+            },
+            {
+                text: "Resuelve: 2x + 3y - z = 12, x - 2y + 3z = 7, 3x + y + 2z = 15",
+                options: ["x=3, y=2, z=1", "x=2, y=3, z=1", "x=1, y=4, z=2"],
+                correct: 1,
+                topic: "Sistemas 3x3"
+            }
+        ];
+
+        // Estado de la aplicación
+        let currentQuestion = 0;
+        let answers = new Array(questions.length).fill(null);
+        let attempts = new Array(questions.length).fill(0);
+        let questionStatus = new Array(questions.length).fill('pending'); // pending, correct, incorrect
+        let timer;
+        let timeLeft = 3600; // 1 hora en segundos
+        let examFinished = false;
+
+        const studentName = document.getElementById('studentName');
+        const studentGroup = document.getElementById('studentGroup');
+
+        function startTimer() {
+            timer = setInterval(() => {
+                if (!examFinished) {
+                    timeLeft--;
+                    updateTimerDisplay();
+                    
+                    if (timeLeft <= 0) {
+                        finishExam();
+                    }
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const hours = Math.floor(timeLeft / 3600);
+            const minutes = Math.floor((timeLeft % 3600) / 60);
+            const seconds = timeLeft % 60;
+            document.getElementById('timer').textContent = 
+                `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function renderQuestions() {
+            const container = document.getElementById('questionsContainer');
+            container.innerHTML = '';
+            
+            questions.forEach((q, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question';
+                questionDiv.id = `q${index}`;
+                questionDiv.style.display = index === 0 ? 'block' : 'none';
+                
+                const isAnswered = questionStatus[index] === 'correct';
+                const attemptsLeft = 3 - attempts[index];
+                
+                questionDiv.innerHTML = `
+                    <div class="question-header">
+                        <div class="question-number">Pregunta ${index + 1} - ${q.topic}</div>
+                        <div class="attempts-badge" id="badge-${index}">
+                            Intentos: ${attempts[index]}/3
+                        </div>
+                    </div>
+                    <div class="question-text">${index + 1}. ${q.text}</div>
+                    <div class="options" id="options-${index}">
+                        ${q.options.map((opt, optIndex) => {
+                            const isSelected = answers[index] === optIndex;
+                            const isCorrect = optIndex === q.correct;
+                            let optionClass = 'option';
+                            
+                            if (questionStatus[index] === 'correct' && isCorrect) {
+                                optionClass += ' correct-answer';
+                            } else if (questionStatus[index] === 'incorrect' && isSelected) {
+                                optionClass += ' incorrect-answer';
+                            } else if (isSelected) {
+                                optionClass += ' selected';
+                            }
+                            
+                            if (questionStatus[index] === 'correct' || attempts[index] >= 3) {
+                                optionClass += ' disabled';
+                            }
+                            
+                            return `
+                                <label class="${optionClass}">
+                                    <input type="radio" name="q${index}" value="${optIndex}" 
+                                        ${isSelected ? 'checked' : ''} 
+                                        ${(questionStatus[index] === 'correct' || attempts[index] >= 3) ? 'disabled' : ''}
+                                        onchange="handleAnswer(${index}, ${optIndex})">
+                                    ${String.fromCharCode(65 + optIndex)}. ${opt}
+                                </label>
+                            `;
+                        }).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="feedback-message"></div>
+                `;
+                
+                container.appendChild(questionDiv);
+            });
+            
+            updateFeedback(currentQuestion);
+            updateAttemptsInfo();
+            updateProgress();
+            updateNavigationButtons();
+        }
+
+        function handleAnswer(questionIndex, optionIndex) {
+            if (questionStatus[questionIndex] === 'correct' || attempts[questionIndex] >= 3 || examFinished) {
+                return;
+            }
+
+            const isCorrect = optionIndex === questions[questionIndex].correct;
+            
+            // Incrementar intentos
+            attempts[questionIndex]++;
+            
+            if (isCorrect) {
+                // Respuesta correcta
+                questionStatus[questionIndex] = 'correct';
+                answers[questionIndex] = optionIndex;
+                showFeedback(questionIndex, '¡Correcto! Bien hecho.', 'correct');
+            } else {
+                // Respuesta incorrecta
+                answers[questionIndex] = optionIndex;
+                
+                if (attempts[questionIndex] >= 3) {
+                    // Se acabaron los intentos
+                    questionStatus[questionIndex] = 'incorrect';
+                    showFeedback(questionIndex, `Incorrecto. Has agotado tus 3 intentos. La respuesta correcta es ${String.fromCharCode(65 + questions[questionIndex].correct)}.`, 'incorrect');
+                } else {
+                    // Aún quedan intentos
+                    const attemptsLeft = 3 - attempts[questionIndex];
+                    showFeedback(questionIndex, `Incorrecto. Te quedan ${attemptsLeft} intento${attemptsLeft !== 1 ? 's' : ''}.`, 'info');
+                }
+            }
+            
+            // Actualizar la interfaz
+            updateQuestionDisplay(questionIndex);
+            updateAttemptsInfo();
+            updateProgress();
+        }
+
+        function showFeedback(questionIndex, message, type) {
+            const feedbackDiv = document.getElementById(`feedback-${questionIndex}`);
+            feedbackDiv.textContent = message;
+            feedbackDiv.className = `feedback-message feedback-${type}`;
+        }
+
+        function updateQuestionDisplay(questionIndex) {
+            const optionsContainer = document.getElementById(`options-${questionIndex}`);
+            const q = questions[questionIndex];
+            
+            // Actualizar las clases de las opciones
+            const labels = optionsContainer.querySelectorAll('.option');
+            labels.forEach((label, idx) => {
+                const radio = label.querySelector('input');
+                const isSelected = answers[questionIndex] === idx;
+                const isCorrect = idx === q.correct;
+                
+                // Resetear clases
+                label.classList.remove('correct-answer', 'incorrect-answer', 'selected', 'disabled');
+                
+                if (questionStatus[questionIndex] === 'correct') {
+                    if (isCorrect) {
+                        label.classList.add('correct-answer');
+                    }
+                    radio.disabled = true;
+                    label.classList.add('disabled');
+                } else if (questionStatus[questionIndex] === 'incorrect') {
+                    if (isCorrect) {
+                        label.classList.add('correct-answer');
+                    } else if (isSelected) {
+                        label.classList.add('incorrect-answer');
+                    }
+                    radio.disabled = true;
+                    label.classList.add('disabled');
+                } else if (attempts[questionIndex] >= 3) {
+                    radio.disabled = true;
+                    label.classList.add('disabled');
+                } else {
+                    radio.disabled = false;
+                    if (isSelected) {
+                        label.classList.add('selected');
+                    }
+                }
+            });
+            
+            // Actualizar badge de intentos
+            const badge = document.getElementById(`badge-${questionIndex}`);
+            if (badge) {
+                badge.textContent = `Intentos: ${attempts[questionIndex]}/3`;
+                if (attempts[questionIndex] >= 3) {
+                    badge.style.backgroundColor = '#dc3545';
+                } else {
+                    badge.style.backgroundColor = '#e74c3c';
+                }
+            }
+        }
+
+        function updateFeedback(questionIndex) {
+            const q = questions[questionIndex];
+            
+            if (questionStatus[questionIndex] === 'correct') {
+                showFeedback(questionIndex, '¡Correcto! Bien hecho.', 'correct');
+            } else if (questionStatus[questionIndex] === 'incorrect') {
+                showFeedback(questionIndex, `Has agotado tus 3 intentos. La respuesta correcta es ${String.fromCharCode(65 + q.correct)}.`, 'incorrect');
+            } else if (attempts[questionIndex] > 0) {
+                const attemptsLeft = 3 - attempts[questionIndex];
+                showFeedback(questionIndex, `Te quedan ${attemptsLeft} intento${attemptsLeft !== 1 ? 's' : ''}.`, 'info');
+            } else {
+                const feedbackDiv = document.getElementById(`feedback-${questionIndex}`);
+                if (feedbackDiv) {
+                    feedbackDiv.textContent = '';
+                    feedbackDiv.className = 'feedback-message';
+                }
+            }
+        }
+
+        function updateAttemptsInfo() {
+            if (!examFinished && questionStatus[currentQuestion] !== 'correct' && attempts[currentQuestion] < 3) {
+                const attemptsLeft = 3 - attempts[currentQuestion];
+                document.getElementById('attemptsInfo').textContent = `Intentos restantes para esta pregunta: ${attemptsLeft}`;
+            } else if (questionStatus[currentQuestion] === 'correct') {
+                document.getElementById('attemptsInfo').textContent = '✓ Pregunta respondida correctamente';
+            } else if (attempts[currentQuestion] >= 3) {
+                document.getElementById('attemptsInfo').textContent = '✗ Intentos agotados para esta pregunta';
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                document.getElementById(`q${currentQuestion}`).style.display = 'none';
+                currentQuestion++;
+                document.getElementById(`q${currentQuestion}`).style.display = 'block';
+                updateNavigationButtons();
+                updateFeedback(currentQuestion);
+                updateAttemptsInfo();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                document.getElementById(`q${currentQuestion}`).style.display = 'none';
+                currentQuestion--;
+                document.getElementById(`q${currentQuestion}`).style.display = 'block';
+                updateNavigationButtons();
+                updateFeedback(currentQuestion);
+                updateAttemptsInfo();
+            }
+        }
+
+        function updateNavigationButtons() {
+            document.getElementById('prevBtn').disabled = currentQuestion === 0;
+            document.getElementById('nextBtn').disabled = currentQuestion === questions.length - 1;
+        }
+
+        function updateProgress() {
+            const answered = attempts.filter(a => a > 0).length;
+            const progress = (answered / questions.length) * 100;
+            document.getElementById('progress').style.width = `${progress}%`;
+        }
+
+        function calculateResults() {
+            let correct = 0;
+            let incorrect = 0;
+            let unanswered = 0;
+            let totalAttempts = 0;
+            
+            const topicResults = {
+                'Trigonometría': { total: 0, correct: 0, attempts: 0 },
+                'Sistemas 2x2': { total: 0, correct: 0, attempts: 0 },
+                'Sistemas 3x3': { total: 0, correct: 0, attempts: 0 }
+            };
+
+            questions.forEach((q, index) => {
+                topicResults[q.topic].total++;
+                topicResults[q.topic].attempts += attempts[index];
+                totalAttempts += attempts[index];
+                
+                if (questionStatus[index] === 'correct') {
+                    correct++;
+                    topicResults[q.topic].correct++;
+                } else if (questionStatus[index] === 'incorrect') {
+                    incorrect++;
+                } else {
+                    unanswered++;
+                }
+            });
+
+            return { correct, incorrect, unanswered, totalAttempts, topicResults };
+        }
+
+        function showResults() {
+            if (!studentName.value || !studentGroup.value) {
+                alert('Por favor, ingresa el nombre y grupo del estudiante antes de finalizar.');
+                return;
+            }
+
+            finishExam();
+        }
+
+        function finishExam() {
+            examFinished = true;
+            clearInterval(timer);
+            
+            const results = calculateResults();
+            const totalScore = (results.correct / questions.length * 100).toFixed(1);
+            
+            const resultsContent = document.getElementById('resultsContent');
+            resultsContent.innerHTML = `
+                <div class="result-item">
+                    <span class="result-label">Estudiante:</span> ${studentName.value}
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Grupo:</span> ${studentGroup.value}
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Fecha:</span> ${new Date().toLocaleDateString()}
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Tiempo utilizado:</span> ${formatTime(3600 - timeLeft)}
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Total de intentos:</span> ${results.totalAttempts}
+                </div>
+                <div style="margin: 20px 0; padding: 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 10px;">
+                    <h3 style="margin-bottom: 10px;">Puntuación Total</h3>
+                    <div style="font-size: 48px; font-weight: bold;">${totalScore}%</div>
+                    <div>${results.correct} correctas | ${results.incorrect} incorrectas | ${results.unanswered} sin responder</div>
+                </div>
+                <h3 style="margin: 20px 0 10px;">Desglose por tema:</h3>
+                <div class="result-item">
+                    <span class="result-label">Trigonometría:</span> 
+                    ${results.topicResults['Trigonometría'].correct}/${results.topicResults['Trigonometría'].total} 
+                    (${(results.topicResults['Trigonometría'].correct/results.topicResults['Trigonometría'].total*100).toFixed(1)}%)
+                    <br><small>Intentos totales: ${results.topicResults['Trigonometría'].attempts}</small>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Sistemas 2x2:</span> 
+                    ${results.topicResults['Sistemas 2x2'].correct}/${results.topicResults['Sistemas 2x2'].total}
+                    (${(results.topicResults['Sistemas 2x2'].correct/results.topicResults['Sistemas 2x2'].total*100).toFixed(1)}%)
+                    <br><small>Intentos totales: ${results.topicResults['Sistemas 2x2'].attempts}</small>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Sistemas 3x3:</span> 
+                    ${results.topicResults['Sistemas 3x3'].correct}/${results.topicResults['Sistemas 3x3'].total}
+                    (${(results.topicResults['Sistemas 3x3'].correct/results.topicResults['Sistemas 3x3'].total*100).toFixed(1)}%)
+                    <br><small>Intentos totales: ${results.topicResults['Sistemas 3x3'].attempts}</small>
+                </div>
+            `;
+            
+            document.getElementById('resultsModal').style.display = 'flex';
+        }
+
+        function formatTime(seconds) {
+            const hours = Math.floor(seconds / 3600);
+            const minutes = Math.floor((seconds % 3600) / 60);
+            const secs = seconds % 60;
+            return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function closeModal() {
+            document.getElementById('resultsModal').style.display = 'none';
+        }
+
+        function downloadResults() {
+            const results = calculateResults();
+            const totalScore = (results.correct / questions.length * 100).toFixed(1);
+            
+            let content = `RESULTADOS SIMULACRO EXANI II\n`;
+            content += `===============================\n\n`;
+            content += `Estudiante: ${studentName.value}\n`;
+            content += `Grupo: ${studentGroup.value}\n`;
+            content += `Fecha: ${new Date().toLocaleDateString()}\n`;
+            content += `Hora: ${new Date().toLocaleTimeString()}\n`;
+            content += `Tiempo utilizado: ${formatTime(3600 - timeLeft)}\n`;
+            content += `Total de intentos realizados: ${results.totalAttempts}\n\n`;
+            
+            content += `RESULTADOS GLOBALES\n`;
+            content += `-------------------\n`;
+            content += `Puntuación total: ${totalScore}%\n`;
+            content += `Respuestas correctas: ${results.correct}\n`;
+            content += `Respuestas incorrectas: ${results.incorrect}\n`;
+            content += `Sin responder: ${results.unanswered}\n\n`;
+            
+            content += `RESULTADOS POR TEMA\n`;
+            content += `-------------------\n`;
+            content += `Trigonometría: ${results.topicResults['Trigonometría'].correct}/${results.topicResults['Trigonometría'].total} (${(results.topicResults['Trigonometría'].correct/results.topicResults['Trigonometría'].total*100).toFixed(1)}%) - Intentos: ${results.topicResults['Trigonometría'].attempts}\n`;
+            content += `Sistemas 2x2: ${results.topicResults['Sistemas 2x2'].correct}/${results.topicResults['Sistemas 2x2'].total} (${(results.topicResults['Sistemas 2x2'].correct/results.topicResults['Sistemas 2x2'].total*100).toFixed(1)}%) - Intentos: ${results.topicResults['Sistemas 2x2'].attempts}\n`;
+            content += `Sistemas 3x3: ${results.topicResults['Sistemas 3x3'].correct}/${results.topicResults['Sistemas 3x3'].total} (${(results.topicResults['Sistemas 3x3'].correct/results.topicResults['Sistemas 3x3'].total*100).toFixed(1)}%) - Intentos: ${results.topicResults['Sistemas 3x3'].attempts}\n\n`;
+            
+            content += `DETALLE DE PREGUNTAS\n`;
+            content += `-------------------\n`;
+            questions.forEach((q, index) => {
+                content += `\nPregunta ${index + 1} (${q.topic}):\n`;
+                content += `Enunciado: ${q.text}\n`;
+                content += `Intentos realizados: ${attempts[index]}/3\n`;
+                content += `Respuesta final del estudiante: ${answers[index] !== null ? String.fromCharCode(65 + answers[index]) : 'Sin responder'}\n`;
+                content += `Respuesta correcta: ${String.fromCharCode(65 + q.correct)}\n`;
+                content += `Resultado: ${questionStatus[index] === 'correct' ? '✓ Correcta' : (questionStatus[index] === 'incorrect' ? '✗ Incorrecta' : '○ Sin responder')}\n`;
+            });
+            
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `resultados_${studentName.value}_${new Date().toISOString().split('T')[0]}.txt`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+
+        // Inicialización
+        window.onload = function() {
+            renderQuestions();
+            startTimer();
+        };
+    </script>
+</body>
+</html>
